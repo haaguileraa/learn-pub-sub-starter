@@ -45,7 +45,7 @@ func main() {
 				},
 			)
 			if err != nil {
-				log.Fatalf("could not publish: %v\n", err)
+				log.Printf("could not publish: %v\n", err)
 			}
 		case "resume":
 			fmt.Println("sending a resume message")
@@ -58,10 +58,10 @@ func main() {
 				},
 			)
 			if err != nil {
-				log.Fatalf("could not publish: %v\n", err)
+				log.Printf("could not publish: %v\n", err)
 			}
 		case "quit":
-			fmt.Println("exiting")
+			log.Printf("exiting")
 			break gameLoop
 		default:
 			fmt.Printf("do not understand command '%s'\n", input[0])
