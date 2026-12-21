@@ -64,7 +64,7 @@ func main() {
 			log.Printf("exiting")
 			break gameLoop
 		default:
-			fmt.Printf("do not understand command '%s'\n", input[0])
+			fmt.Printf("unknown command")
 		}
 	}
 	fmt.Println("Program is shutting down")
