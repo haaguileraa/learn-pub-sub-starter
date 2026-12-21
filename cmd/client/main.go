@@ -3,8 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
-	"os/signal"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 	"github.com/bootdotdev/learn-pub-sub-starter/internal/gamelogic"
@@ -42,10 +40,42 @@ func main() {
 	}
 
 	fmt.Printf("queue %v declared and bound!\n", queue.Name)
+	
+	gamestate := gamelogic.NewGameState(username)
 
-	// wait for ctrl+c
-	signalChan := make(chan os.Signal, 1)
-	signal.Notify(signalChan, os.Interrupt)
-	<-signalChan
-	fmt.Println("Program is shutting down")
+	clientLoop:
+	for {
+		input := gamelogic.GetInput()
+		if len(input) < 1 {
+			continue
+		}
+
+		switch input[0] {
+		case "spawn": 
+			err = gamestate.CommandSpawn(input)
+			if err != nil {
+				log.Printf("could not spawn: %v", err)
+				continue
+			}
+		case "move":
+			_, err = gamestate.CommandMove(input)	
+			if err != nil {
+				log.Fatalf("could not publish: %v\n", err)
+				continue
+			}
+		case "status":
+			gamestate.CommandStatus()
+		case "spam":
+			fmt.Println("Spamming not allowed yet!")
+		case "help":
+			gamelogic.PrintClientHelp()
+		case "quit":
+			gamelogic.PrintQuit()
+			break clientLoop
+		default:
+			fmt.Println("unknown command")
+		}
+
+	}
+	fmt.Println("Client is shutting down")
 }
