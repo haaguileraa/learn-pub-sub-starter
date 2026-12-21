@@ -41,7 +41,19 @@ func main() {
 
 	fmt.Printf("queue %v declared and bound!\n", queue.Name)
 	
-	gamestate := gamelogic.NewGameState(username)
+	gs := gamelogic.NewGameState(username)
+	err = pubsub.SubscribeJSON(
+		conn,
+		routing.ExchangePerilDirect,
+		fmt.Sprintf("%s.%s", routing.PauseKey, username),
+		routing.PauseKey,
+		pubsub.Transient,
+		handlerPause(gs),
+	)
+
+	if err != nil {
+		log.Fatalf("could not subscribe json: %v", err)
+	}
 
 	clientLoop:
 	for {
@@ -52,19 +64,19 @@ func main() {
 
 		switch input[0] {
 		case "spawn": 
-			err = gamestate.CommandSpawn(input)
+			err = gs.CommandSpawn(input)
 			if err != nil {
 				log.Printf("could not spawn: %v", err)
 				continue
 			}
 		case "move":
-			_, err = gamestate.CommandMove(input)	
+			_, err = gs.CommandMove(input)	
 			if err != nil {
-				log.Fatalf("could not publish: %v\n", err)
+				log.Printf("could not publish: %v\n", err)
 				continue
 			}
 		case "status":
-			gamestate.CommandStatus()
+			gs.CommandStatus()
 		case "spam":
 			fmt.Println("Spamming not allowed yet!")
 		case "help":
