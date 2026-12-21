@@ -29,7 +29,7 @@ func main() {
 
 	fmt.Println("Starting Peril client...")
 
-	_, _, err = pubsub.DeclareAndBind(
+	_, queue, err := pubsub.DeclareAndBind(
 		conn,
 		routing.ExchangePerilDirect,
 		fmt.Sprintf("%s.%s", routing.PauseKey, username),
@@ -40,6 +40,8 @@ func main() {
 	if err != nil {
 		log.Fatalf("could not subscribe: %v", err)
 	}
+
+	fmt.Printf("queue %v declared and bound!\n", queue.Name)
 
 	// wait for ctrl+c
 	signalChan := make(chan os.Signal, 1)
