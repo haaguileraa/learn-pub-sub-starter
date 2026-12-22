@@ -27,6 +27,11 @@ func main() {
 
 	fmt.Println("Starting Peril client...")
 	
+	ch, err := conn.Channel()
+	if err != nil {
+		log.Fatalf("could not open client channel: %v\n", err)
+	}
+
 	gs := gamelogic.NewGameState(username)
 	// pause queue
 	err = pubsub.SubscribeJSON(
@@ -36,6 +41,21 @@ func main() {
 		routing.PauseKey,
 		pubsub.Transient,
 		handlerPause(gs),
+	)
+
+	if err != nil {
+		log.Fatalf("could not subscribe json: %v", err)
+	}
+	
+	// move queue
+	armyMovesUser := fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, username)
+	err = pubsub.SubscribeJSON(
+		conn,
+		routing.ExchangePerilTopic,
+		armyMovesUser,
+		fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, "*"), // all players
+		pubsub.Transient,
+		handlerMove(gs),
 	)
 
 	if err != nil {
@@ -56,12 +76,25 @@ func main() {
 				log.Printf("could not spawn: %v", err)
 				continue
 			}
+
 		case "move":
-			_, err = gs.CommandMove(input)	
+			move, err := gs.CommandMove(input)	
+			if err != nil {
+				log.Printf("could not move: %v\n", err)
+				continue
+			}
+			err = pubsub.PublishJSON(
+				ch,
+				routing.ExchangePerilTopic,
+				armyMovesUser,
+				move,
+			)
 			if err != nil {
 				log.Printf("could not publish: %v\n", err)
 				continue
 			}
+			log.Printf("moved to: %v\n", move)
+
 		case "status":
 			gs.CommandStatus()
 		case "spam":
