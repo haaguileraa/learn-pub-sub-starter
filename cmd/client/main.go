@@ -19,6 +19,11 @@ func main() {
 	defer conn.Close()
 	fmt.Println("Peril: Connection successful!")
 
+	publishCh, err := conn.Channel()
+	if err != nil {
+		log.Fatalf("could not open client channel: %v\n", err)
+	}
+
 	username, err := gamelogic.ClientWelcome()
 
 	if err != nil {
@@ -27,17 +32,12 @@ func main() {
 
 	fmt.Println("Starting Peril client...")
 	
-	ch, err := conn.Channel()
-	if err != nil {
-		log.Fatalf("could not open client channel: %v\n", err)
-	}
-
 	gs := gamelogic.NewGameState(username)
 	// pause queue
 	err = pubsub.SubscribeJSON(
 		conn,
 		routing.ExchangePerilDirect,
-		fmt.Sprintf("%s.%s", routing.PauseKey, username),
+		fmt.Sprintf("%s.%s", routing.PauseKey, gs.GetUsername()),
 		routing.PauseKey,
 		pubsub.Transient,
 		handlerPause(gs),
@@ -48,11 +48,10 @@ func main() {
 	}
 	
 	// move queue
-	armyMovesUser := fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, username)
 	err = pubsub.SubscribeJSON(
 		conn,
 		routing.ExchangePerilTopic,
-		armyMovesUser,
+		fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, gs.GetUsername()),
 		fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, "*"), // all players
 		pubsub.Transient,
 		handlerMove(gs),
@@ -84,9 +83,9 @@ func main() {
 				continue
 			}
 			err = pubsub.PublishJSON(
-				ch,
+				publishCh,
 				routing.ExchangePerilTopic,
-				armyMovesUser,
+				fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, move.Player.Username),
 				move,
 			)
 			if err != nil {
