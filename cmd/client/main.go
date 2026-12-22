@@ -26,22 +26,9 @@ func main() {
 	}
 
 	fmt.Println("Starting Peril client...")
-
-	_, queue, err := pubsub.DeclareAndBind(
-		conn,
-		routing.ExchangePerilDirect,
-		fmt.Sprintf("%s.%s", routing.PauseKey, username),
-		routing.PauseKey,
-		pubsub.Transient,
-	) 
-	
-	if err != nil {
-		log.Fatalf("could not subscribe: %v", err)
-	}
-
-	fmt.Printf("queue %v declared and bound!\n", queue.Name)
 	
 	gs := gamelogic.NewGameState(username)
+	// pause queue
 	err = pubsub.SubscribeJSON(
 		conn,
 		routing.ExchangePerilDirect,
