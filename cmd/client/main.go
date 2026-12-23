@@ -44,7 +44,7 @@ func main() {
 	)
 
 	if err != nil {
-		log.Fatalf("could not subscribe json: %v", err)
+		log.Fatalf("could not subscribe to pause: %v", err)
 	}
 	
 	// move queue
@@ -58,7 +58,7 @@ func main() {
 	)
 
 	if err != nil {
-		log.Fatalf("could not subscribe json: %v", err)
+		log.Fatalf("could not subscribe to army moves: %v", err)
 	}
 	
 	// war consumer
@@ -72,7 +72,7 @@ func main() {
 	)
 
 	if err != nil {
-		log.Fatalf("could not subscribe json: %v", err)
+		log.Fatalf("could not subscribe to war declaration: %v", err)
 	}
 
 	clientLoop:
