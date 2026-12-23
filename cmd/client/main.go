@@ -54,7 +54,21 @@ func main() {
 		fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, gs.GetUsername()),
 		fmt.Sprintf("%s.%s", routing.ArmyMovesPrefix, "*"), // all players
 		pubsub.Transient,
-		handlerMove(gs),
+		handlerMove(gs, publishCh),
+	)
+
+	if err != nil {
+		log.Fatalf("could not subscribe json: %v", err)
+	}
+	
+	// war consumer
+	err = pubsub.SubscribeJSON(
+		conn,
+		routing.ExchangePerilTopic,
+		routing.WarRecognitionsPrefix,
+		fmt.Sprintf("%s.%s", routing.WarRecognitionsPrefix, "*"),
+		pubsub.Durable,
+		handlerWar(gs),
 	)
 
 	if err != nil {
