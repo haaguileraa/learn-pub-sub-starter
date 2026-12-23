@@ -1,6 +1,8 @@
 package pubsub
 
 import (
+	"github.com/bootdotdev/learn-pub-sub-starter/internal/routing"
+
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
@@ -22,13 +24,16 @@ func DeclareAndBind(
 	if err != nil {
 		return nil, amqp.Queue{}, err
 	}
+	
 	queue, err := ch.QueueDeclare(
 		queueName,
 		queueType == Durable,
 		queueType == Transient,
 		queueType == Transient,
 		false,
-		nil,
+		amqp.Table {
+			"x-dead-letter-exchange" : routing.ExchangePerilDeadLetter,
+		},
 	)
 
 	if err != nil {
