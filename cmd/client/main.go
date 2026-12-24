@@ -68,7 +68,7 @@ func main() {
 		routing.WarRecognitionsPrefix,
 		fmt.Sprintf("%s.%s", routing.WarRecognitionsPrefix, "*"),
 		pubsub.Durable,
-		handlerWar(gs),
+		handlerWar(gs, publishCh),
 	)
 
 	if err != nil {
