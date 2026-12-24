@@ -76,7 +76,7 @@ func main() {
 		log.Fatalf("could not subscribe to war declaration: %v", err)
 	}
 
-	err = pubsub.SubscribeBlob(
+	err = pubsub.SubscribeGob(
 		conn,
 		routing.ExchangePerilTopic,
 		routing.GameLogSlug,

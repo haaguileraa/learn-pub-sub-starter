@@ -24,17 +24,17 @@ func main() {
 		log.Fatalf("could not open server channel: %v\n", err)
 	}
 	
-	_, queue, err := pubsub.DeclareAndBind(
+	err = pubsub.SubscribeGob(
 		conn,
 		routing.ExchangePerilTopic,
 		routing.GameLogSlug,
-		fmt.Sprintf("%s.%s", routing.GameLogSlug, "*"),
+		routing.GameLogSlug+".*",
 		pubsub.Durable,
+		handlerLog,
 	)
 	if err != nil {
-		log.Fatalf("could not subscribe: %v", err)
+		log.Fatalf("could not starting consuming logs: %v", err)
 	}
-	fmt.Printf("queue %v declared and bound!\n", queue.Name)
 	
 
 	gamelogic.PrintServerHelp()

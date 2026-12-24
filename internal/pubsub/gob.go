@@ -32,7 +32,7 @@ func PublishGob[T any](ch *amqp.Channel, exchange, key string, val T) error {
 	return nil
 }
 
-func SubscribeBlob[T any](
+func SubscribeGob[T any](
     conn *amqp.Connection,
     exchange,
     queueName,
