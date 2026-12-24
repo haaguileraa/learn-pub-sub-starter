@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"strconv"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 	"github.com/bootdotdev/learn-pub-sub-starter/internal/gamelogic"
@@ -124,7 +125,27 @@ func main() {
 		case "status":
 			gs.CommandStatus()
 		case "spam":
-			fmt.Println("Spamming not allowed yet!")
+			if len(input) < 2 {
+				fmt.Println("times parameter not found. Usage: \"spam <n times>\", e.g., \"spam 10\"")
+				continue
+			}
+			n, err := strconv.Atoi(input[1])
+			if err != nil {
+				log.Printf("invalid integer: %v\n", err)
+				continue
+			}
+			for _ = range n {
+				maliciousLog := gamelogic.GetMaliciousLog()
+				err := publishGameLog(
+					publishCh,
+					gs.GetUsername(),
+					maliciousLog,
+				) 
+				if err != nil {
+					log.Printf("could not publish JSON: %v\n", err)
+					continue
+				}
+			}
 		case "help":
 			gamelogic.PrintClientHelp()
 		case "quit":
