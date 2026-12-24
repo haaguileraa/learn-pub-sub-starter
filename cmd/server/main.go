@@ -75,6 +75,8 @@ func main() {
 		case "quit":
 			log.Printf("exiting")
 			break gameLoop
+		case "help":
+			gamelogic.PrintServerHelp()
 		default:
 			fmt.Printf("unknown command")
 		}
