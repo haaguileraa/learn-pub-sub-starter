@@ -39,7 +39,7 @@ func handlerMove(gs *gamelogic.GameState, publishCh *amqp.Channel) func(gamelogi
 				},
 			)
 			if err != nil {
-				fmt.Printf("error publising JSON for MoveOutcomeWar: %v", err)
+				fmt.Printf("error publising JSON for MoveOutcomeWar: %v\n", err)
 				return pubsub.NackRequeue
 			}
 			return pubsub.Ack
@@ -66,7 +66,7 @@ func handlerWar(gs *gamelogic.GameState, publishCh *amqp.Channel) func(gamelogic
 				fmt.Sprintf("%s won a war against %s", winner, loser),
 			)
 			if err != nil {
-				fmt.Printf("could not log outcome: %v", err)
+				fmt.Printf("could not log outcome: %v\n", err)
 				return pubsub.NackRequeue
 			}
 			return pubsub.Ack
@@ -77,7 +77,7 @@ func handlerWar(gs *gamelogic.GameState, publishCh *amqp.Channel) func(gamelogic
 				fmt.Sprintf("%s won a war against %s", winner, loser),
 			)
 			if err != nil {
-				fmt.Printf("could not log outcome: %v", err)
+				fmt.Printf("could not log outcome: %v\n", err)
 				return pubsub.NackRequeue
 			}
 			return pubsub.Ack
@@ -88,7 +88,7 @@ func handlerWar(gs *gamelogic.GameState, publishCh *amqp.Channel) func(gamelogic
 				fmt.Sprintf("A war between %s and %s resulted in a draw", winner, loser),
 			)
 			if err != nil {
-				fmt.Printf("could not log outcome: %v", err)
+				fmt.Printf("could not log outcome: %v\n", err)
 				return pubsub.NackRequeue
 			}
 			return pubsub.Ack
