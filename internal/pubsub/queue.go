@@ -76,7 +76,10 @@ func subscribe[T any](
 	if err != nil {
 		return err
 	}
-	
+
+	if err := ch.Qos(10, 0, false); err != nil {
+		return err
+	}
 	deliveryCh, err := ch.Consume(
 		queue.Name, //queue
 		"",         //consumer
