@@ -110,3 +110,12 @@ func publishGameLog(publishCh *amqp.Channel, username, message string) error {
 		},
 	)
 }
+
+func handlerLog(gl routing.GameLog) pubsub.AckType {
+	defer fmt.Print("> ")
+	if err := gamelogic.WriteLog(gl); err != nil {
+		fmt.Printf("could not write log: %v\n", err)
+		return pubsub.NackRequeue
+	}
+	return pubsub.Ack
+}

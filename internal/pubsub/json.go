@@ -46,50 +46,17 @@ func SubscribeJSON[T any](
     queueType SimpleQueueType,
     handler func(T) AckType,
 ) error {
-	ch, queue, err := DeclareAndBind(
+	return subscribe(
 		conn,
 		exchange,
 		queueName,
 		key,
 		queueType,
-	)	
-	if err != nil {
-		return err
-	}
-	
-	deliveryCh, err := ch.Consume(
-		queue.Name, //queue
-		"",         //consumer
-		false,      // auto-ack
-		false,      // exclusive
-		false,      // no-local
-		false,      // no-wait
-		nil,        // args 
+		handler,
+		func(data []byte) (T, error) {
+			var val T
+			err := json.Unmarshal(data, &val)
+			return val, err
+		},
 	)
-	if err != nil {
-		return fmt.Errorf("could not consume messages: %w", err)
-	}
-	go func() {
-		defer ch.Close()
-		for delivery := range deliveryCh {
-			var msg T
-			if err := json.Unmarshal(delivery.Body, &msg); err != nil {
-				fmt.Printf("could not unmarshal message: %v\n", err)
-				continue
-			}
-			ack := handler(msg)
-			switch ack {
-			case Ack:
-				delivery.Ack(false)
-				fmt.Println("ack")
-			case NackRequeue:
-				delivery.Nack(false, true)
-				fmt.Println("NackRequeue")
-			case NackDiscard:
-				delivery.Nack(false, false)
-				fmt.Println("NackDiscard")
-			}
-		}
-	}()
-	return nil
 }

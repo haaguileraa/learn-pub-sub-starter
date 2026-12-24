@@ -1,6 +1,8 @@
 package pubsub
 
 import (
+	"fmt"
+
 	"github.com/bootdotdev/learn-pub-sub-starter/internal/routing"
 
 	amqp "github.com/rabbitmq/amqp091-go"
@@ -53,4 +55,61 @@ func DeclareAndBind(
 	}
 
 	return ch, queue, nil
+}
+
+func subscribe[T any](
+    conn *amqp.Connection,
+    exchange,
+    queueName,
+    key string,
+    queueType SimpleQueueType,
+    handler func(T) AckType,
+	unmarshaller func([]byte) (T, error),
+) error {
+	ch, queue, err := DeclareAndBind(
+		conn,
+		exchange,
+		queueName,
+		key,
+		queueType,
+	)	
+	if err != nil {
+		return err
+	}
+	
+	deliveryCh, err := ch.Consume(
+		queue.Name, //queue
+		"",         //consumer
+		false,      // auto-ack
+		false,      // exclusive
+		false,      // no-local
+		false,      // no-wait
+		nil,        // args 
+	)
+	if err != nil {
+		return fmt.Errorf("could not consume messages: %w", err)
+	}
+	go func() {
+		defer ch.Close()
+		for delivery := range deliveryCh {
+			msg, err := unmarshaller(delivery.Body)
+			if err != nil {
+				fmt.Printf("could not unmarshal message: %v\n", err)
+				continue
+			}
+			ack := handler(msg)
+			switch ack {
+			case Ack:
+				delivery.Ack(false)
+				fmt.Println("ack")
+			case NackRequeue:
+				delivery.Nack(false, true)
+				fmt.Println("NackRequeue")
+			case NackDiscard:
+				delivery.Nack(false, false)
+				fmt.Println("NackDiscard")
+			}
+		}
+	}()
+	return nil
 }

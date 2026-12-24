@@ -75,6 +75,19 @@ func main() {
 		log.Fatalf("could not subscribe to war declaration: %v", err)
 	}
 
+	err = pubsub.SubscribeBlob(
+		conn,
+		routing.ExchangePerilTopic,
+		routing.GameLogSlug,
+		fmt.Sprintf("%s.%s", routing.GameLogSlug, "*"),
+		pubsub.Durable,
+		handlerLog,
+	)
+
+	if err != nil {
+		log.Fatalf("could not subscribe to logs: %v", err)
+	}
+
 	clientLoop:
 	for {
 		input := gamelogic.GetInput()
